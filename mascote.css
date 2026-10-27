@@ -1,0 +1,203 @@
+/* Mascote: fica no canto inferior direito, acima do conteúdo. */
+
+.mascote {
+  --m-tamanho: 4rem;
+  --m-olhar-x: 0px;
+  --m-olhar-y: 0px;
+  --m-saida: cubic-bezier(0.23, 1, 0.32, 1);
+  position: fixed;
+  right: 0.75rem;
+  bottom: 1rem;
+  z-index: 24;
+  display: grid;
+  justify-items: end;
+  gap: 0.6rem;
+  pointer-events: none;
+  animation: m-chegar 500ms var(--m-saida) backwards;
+}
+
+.mascote > * { pointer-events: auto; }
+
+/* Corpo */
+
+.mascote-corpo {
+  display: block;
+  width: var(--m-tamanho);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--m-saida);
+}
+.mascote-corpo:active { transform: scale(0.94); }
+.mascote-corpo:focus-visible,
+.mascote-fechar:focus-visible {
+  outline: 3px solid var(--m-claro);
+  outline-offset: 3px;
+}
+
+.mascote-corpo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 4px 6px oklch(0.08 0.01 260 / 0.55));
+}
+
+.m-figura { transform-box: view-box; transform-origin: 50px 108px; animation: m-respirar 3.8s ease-in-out infinite; }
+
+.m-dente-borda { fill: none; stroke: var(--m-claro); stroke-width: 9.5; stroke-linecap: round; }
+.m-dente { fill: none; stroke: var(--m-corpo); stroke-width: 5.5; stroke-linecap: round; }
+.m-corpo { fill: var(--m-corpo); stroke: var(--m-claro); stroke-width: 3.5; }
+.m-bochecha { fill: var(--m-bochecha); }
+.m-olho { transform-box: fill-box; transform-origin: center; animation: m-piscar 5.2s infinite; }
+.m-olho-fundo { fill: var(--m-claro); }
+.m-pupila { transform: translate(var(--m-olhar-x), var(--m-olhar-y)); transition: transform 250ms var(--m-saida); }
+.m-pupila-cor { fill: var(--m-escuro); }
+.m-brilho { fill: var(--m-claro); }
+.m-boca { fill: none; stroke: var(--m-claro); stroke-width: 2.6; stroke-linecap: round; }
+.m-bigode { transform-box: view-box; transform-origin: 50px 57px; animation: m-ajeitar 9s ease-in-out infinite; }
+.m-bigode-fio { fill: none; stroke: var(--m-claro); stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
+.m-braco { transform-box: view-box; transition: transform 300ms var(--m-saida); }
+.m-braco-esq { transform-origin: 24px 54px; }
+.m-braco-dir { transform-origin: 76px 54px; }
+.m-braco-linha { fill: none; stroke: var(--m-claro); stroke-width: 4; stroke-linecap: round; }
+.m-mao { fill: var(--m-corpo); stroke: var(--m-claro); stroke-width: 3; }
+.m-tesoura { transform-box: view-box; transform-origin: 90px 44px; }
+.m-lamina { fill: none; stroke: var(--m-claro); stroke-width: 3.2; stroke-linecap: round; }
+.m-argola { fill: none; stroke: var(--m-claro); stroke-width: 2.6; }
+
+/* Reações */
+
+.mascote.acenando .m-braco-esq { animation: m-acenar 600ms ease-in-out 4 alternate; }
+.mascote.rindo .m-figura,
+.mascote.empolgado .m-figura { animation: m-rir 280ms ease-in-out 5 alternate; }
+.mascote.empolgado .m-figura { animation-iteration-count: infinite; }
+.mascote.tesoura .m-tesoura { animation: m-girar 900ms var(--m-saida); }
+.mascote.bigode .m-bigode { animation: m-ajeitar-agora 500ms ease-in-out 2; }
+.mascote.comemorando .m-figura { animation: m-pular 700ms var(--m-saida) 2; }
+.mascote.comemorando .m-tesoura { animation: m-girar 700ms var(--m-saida) 2; }
+.mascote.comemorando .m-braco-esq { transform: rotate(120deg); }
+
+/* Balão */
+
+.mascote-balao {
+  position: relative;
+  max-width: min(15rem, calc(100vw - 1.5rem));
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid var(--m-escuro);
+  border-radius: 0.9rem 0.9rem 0.25rem 0.9rem;
+  background: var(--m-balao-fundo);
+  color: var(--m-balao-texto);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 6px 16px oklch(0.08 0.01 260 / 0.5);
+  opacity: 0;
+  transform: translateY(0.4rem) scale(0.96);
+  transform-origin: 100% 100%;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 250ms var(--m-saida);
+}
+.mascote.falando .mascote-balao { opacity: 1; transform: none; }
+.mascote-balao:empty { display: none; }
+
+/* Minimizar */
+
+.mascote-fechar {
+  position: absolute;
+  right: -0.25rem;
+  bottom: calc(var(--m-tamanho) * 0.95);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 2px solid var(--m-escuro);
+  border-radius: 50%;
+  background: var(--m-claro);
+  color: var(--m-escuro);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 200ms ease, transform 160ms var(--m-saida);
+}
+.mascote-fechar::before { content: ""; position: absolute; inset: -0.5rem; }
+.mascote-fechar svg { width: 0.9rem; height: 0.9rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+.mascote-fechar:active { transform: scale(0.9); }
+.mascote:focus-within .mascote-fechar,
+.mascote-fechar:focus-visible { opacity: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+  .mascote:hover .mascote-fechar { opacity: 1; }
+  .mascote-corpo:hover { transform: translateY(-2px); }
+  .mascote-corpo:hover:active { transform: scale(0.94); }
+}
+@media (hover: none) {
+  .mascote-fechar { opacity: 1; }
+}
+
+.mascote.minimizado { --m-tamanho: 2.75rem; }
+.mascote.minimizado .mascote-fechar,
+.mascote.minimizado .mascote-balao { display: none; }
+.mascote.minimizado .m-figura,
+.mascote.minimizado .m-olho,
+.mascote.minimizado .m-bigode { animation: none; }
+.mascote.minimizado .mascote-corpo { opacity: 0.85; }
+
+/* Movimento */
+
+/* Só movimento, sem opacidade: se a animação não rodar, o mascote continua visível. */
+@keyframes m-chegar {
+  from { transform: translateY(7rem); }
+}
+@keyframes m-respirar {
+  0%, 100% { transform: scale(1, 1) rotate(-1deg); }
+  50% { transform: scale(1.02, 0.98) rotate(1deg); }
+}
+@keyframes m-piscar {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes m-ajeitar {
+  0%, 86%, 100% { transform: rotate(0); }
+  89% { transform: rotate(-7deg); }
+  93% { transform: rotate(7deg); }
+  96% { transform: rotate(-3deg); }
+}
+@keyframes m-ajeitar-agora {
+  0%, 100% { transform: rotate(0); }
+  30% { transform: rotate(-9deg); }
+  70% { transform: rotate(9deg); }
+}
+@keyframes m-acenar {
+  from { transform: rotate(95deg); }
+  to { transform: rotate(135deg); }
+}
+@keyframes m-rir {
+  from { transform: translateY(0) rotate(-2deg); }
+  to { transform: translateY(-3px) rotate(2deg); }
+}
+@keyframes m-girar {
+  from { transform: rotate(0); }
+  to { transform: rotate(360deg); }
+}
+@keyframes m-pular {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  20% { transform: translateY(2px) scale(1.06, 0.93); }
+  55% { transform: translateY(-14px) scale(0.97, 1.04); }
+  85% { transform: translateY(1px) scale(1.03, 0.97); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascote,
+  .mascote * { animation: none !important; transition: none !important; }
+}
+
+/* Celular: menor, com o balão ao lado, numa faixa baixa, para cobrir o mínimo da página. */
+
+@media (max-width: 767px) {
+  .mascote { --m-tamanho: 3rem; right: 0.5rem; bottom: 0.75rem; grid-auto-flow: column; align-items: end; gap: 0.4rem; }
+  .mascote-balao { max-width: calc(100vw - 5rem); padding: 0.55rem 0.75rem; }
+}
